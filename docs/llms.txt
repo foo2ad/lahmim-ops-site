@@ -1,0 +1,47 @@
+# Lahmim Ops
+
+> Lahmim Ops construit et gère les automatisations des entreprises au Maroc. Simple d'abord, puis des processus complets, puis des agents IA. Rien n'est envoyé ni fait sans la validation du dirigeant. Basée à Marrakech.
+
+English summary: Lahmim Ops builds and runs automations for businesses in Morocco. Simple automations first, then complete workflows, then AI agents. Nothing is sent or done without the owner's approval. Based in Marrakech.
+
+## Services
+
+- Automatisations simples (Simple automations) : une tâche répétitive automatisée de bout en bout. Réponses aux questions courantes, relances de factures et de documents, classement des pièces reçues, rappels de rendez-vous.
+- Automatisations complexes (Complex automations) : plusieurs outils connectés en un processus complet. Devis, factures et suivi reliés, règles adaptées à l'entreprise.
+- Agents IA (AI agents) : un agent qui lit, trie et prépare, de jour comme de nuit. Brouillons prêts à valider, suivi des clients et des relances.
+
+## Comment ça marche (How it works)
+
+1. Connecter : on part des outils déjà utilisés (e-mail, agenda, WhatsApp, tableurs, facturation).
+2. Construire : une première automatisation, puis d'autres.
+3. Valider : l'agent prépare, le dirigeant valide. Rien n'est envoyé sans lui.
+
+## Le parcours du client (Client journey)
+
+1. Dites-nous, ou regardons ensemble.
+2. Première automatisation.
+3. Des automatisations plus grandes.
+4. Les agents prennent le relais.
+5. Vous décidez.
+
+## Secteurs (Sectors)
+
+- Hôtels : demandes de disponibilité, confirmations, rappels avant l'arrivée.
+- Fiduciaires : relances de pièces, questions courantes des clients, classement des documents.
+- BTP : suivi des devis, relances de chantier, coordination des équipes et des fournisseurs.
+
+## Se lancer (Starting out)
+
+Votre première embauche peut être une automatisation. Pour les nouveaux entrepreneurs : pas d'embauche au départ, démarrage rapide, image professionnelle dès le premier jour, croissance sans recruter d'abord. On commence par une automatisation, on ajoute les suivantes en grandissant, et le dirigeant valide tout.
+
+## Données (Data)
+
+Les données des clients appartiennent au client. Elles servent uniquement à faire fonctionner ses automatisations et sont supprimées sur simple demande.
+
+## Contact
+
+- E-mail : contact@lahmimops.net
+- Ville : Marrakech, Maroc
+- Site : https://foo2ad.github.io/lahmim-ops-site/ (français par défaut, anglais avec ?lang=en)
+
+Pas de prix sur le site : chaque projet reçoit une proposition adaptée.

@@ -3,11 +3,12 @@
 // API de contact Lahmim Ops — Node.js pur, aucune dépendance externe.
 //   GET  /health          -> état du service
 //   POST /api/contact     -> reçoit, valide et enregistre une demande
+//   POST /api/newsletter  -> enregistre une inscription à la lettre d'information
 //   GET  /api/contacts    -> liste des demandes (protégée par ADMIN_TOKEN, désactivée sinon)
 
 const http = require('node:http');
 const crypto = require('node:crypto');
-const { validateContact } = require('./validate');
+const { validateContact, validateNewsletter } = require('./validate');
 const { createStorage } = require('./storage');
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -23,6 +24,7 @@ function createApp(options = {}) {
     logger: options.logger || console
   };
   const storage = options.storage || createStorage(config.dataDir);
+  const newsletter = options.newsletterStorage || createStorage(config.dataDir, 'newsletter.jsonl');
   const hits = new Map(); // ip -> [timestamps]
 
   function clientIp(req) {
@@ -115,7 +117,8 @@ function createApp(options = {}) {
       return;
     }
 
-    if (url.pathname === '/api/contact') {
+    if (url.pathname === '/api/contact' || url.pathname === '/api/newsletter') {
+      const isNews = url.pathname === '/api/newsletter';
       if (req.method !== 'POST') { send(res, 405, { ok: false, error: 'Méthode non autorisée.' }); return; }
       const origin = req.headers.origin;
       if (origin && config.allowedOrigins.length && !config.allowedOrigins.includes(origin)) {
@@ -135,15 +138,16 @@ function createApp(options = {}) {
         return;
       }
 
-      const result = validateContact(body);
+      const result = isNews ? validateNewsletter(body) : validateContact(body);
       if (!result.ok) { send(res, 400, { ok: false, errors: result.errors }); return; }
 
       // Un robot qui remplit le champ piège reçoit un faux succès, rien n'est enregistré.
       if (result.spam) { send(res, 201, { ok: true }); return; }
 
       const ipHash = crypto.createHash('sha256').update(ip).digest('hex').slice(0, 16);
-      const record = await storage.save(result.data, { ipHash, userAgent: String(req.headers['user-agent'] || '').slice(0, 200) });
-      config.logger.info(`[contact] nouvelle demande ${record.id}`);
+      const target = isNews ? newsletter : storage;
+      const record = await target.save(result.data, { ipHash, userAgent: String(req.headers['user-agent'] || '').slice(0, 200) });
+      config.logger.info(isNews ? `[newsletter] nouvelle inscription ${record.id}` : `[contact] nouvelle demande ${record.id}`);
       send(res, 201, { ok: true, id: record.id });
       return;
     }

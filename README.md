@@ -1,6 +1,8 @@
 # Lahmim Ops — site web
 
-Site de Lahmim Ops, société marocaine (Marrakech) qui conçoit et gère des agents IA pour les entreprises. Bilingue : français (par défaut) et anglais.
+Site de Lahmim Ops, société marocaine (Marrakech) qui construit et gère les automatisations des entreprises : des automatisations simples d'abord, puis des automatisations complexes, puis des agents IA. Le dirigeant valide tout. Bilingue : français (par défaut) et anglais.
+
+Design : couleurs façon Vercel (noir, blanc, filets fins, une seule couleur d'accent réservée au produit), fonctionnement façon site Attio (bandeau d'annonce, démo en direct dans le hero, histoire qui se déroule au défilement, navigation latérale collante, sections claires et sombres, arc lumineux, sections numérotées 01 à 07, atelier de workflow, journal, lettre d'information, `llms.txt`).
 
 - En ligne : https://foo2ad.github.io/lahmim-ops-site/ (anglais : `?lang=en`)
 - Dépôt : https://github.com/foo2ad/lahmim-ops-site
@@ -8,7 +10,8 @@ Site de Lahmim Ops, société marocaine (Marrakech) qui conçoit et gère des ag
 ```
 docs/      Front end statique (HTML, CSS, JS), publié tel quel sur GitHub Pages
            i18n.js = tous les textes FR et EN (une clé par texte)
-tests/     Tests navigateur (Playwright, Python) : langues, formulaire, mobile
+           llms.txt = description du site en texte simple (pour les assistants IA)
+tests/     Tests navigateur (Playwright, Python) : langues, démo, formulaires, mobile
 server/    API du formulaire de contact (Node.js, aucune dépendance)
 ```
 
@@ -40,8 +43,8 @@ Le front end lit l'adresse de l'API dans cette balise de `docs/index.html` :
 <meta name="lahmim-api" content="">
 ```
 
-- **Vide (état actuel, GitHub Pages)** : le formulaire vérifie les champs, puis ouvre la messagerie du visiteur avec un e-mail déjà rédigé vers `contact@lahmimops.net`. Aucun serveur n'est nécessaire.
-- **Renseignée** (par exemple `https://api.lahmimops.net`) : le formulaire envoie la demande à l'API (`POST /api/contact`), qui la valide et l'enregistre.
+- **Vide (état actuel, GitHub Pages)** : le formulaire vérifie les champs, puis dit clairement que l'envoi en ligne n'est pas actif et propose un e-mail déjà rédigé vers `contact@lahmimops.net`. La lettre d'information fait de même. Jamais de faux « message envoyé ».
+- **Renseignée** (par exemple `https://api.lahmimops.net`) : le formulaire envoie la demande à l'API (`POST /api/contact`) et l'inscription à la lettre d'information à `POST /api/newsletter`. Si l'API ne répond pas, l'adresse e-mail est affichée.
 
 ### Domaine lahmimops.net (plus tard)
 
@@ -64,10 +67,11 @@ Petite API HTTP en Node.js 22 ou plus, sans aucune dépendance npm.
 | Route | Rôle |
 |---|---|
 | `GET /health` | État du service |
-| `POST /api/contact` | Reçoit une demande (JSON ou formulaire), la valide et l'enregistre |
+| `POST /api/contact` | Reçoit une demande (JSON ou formulaire), la valide et l'enregistre dans `contacts.jsonl` |
+| `POST /api/newsletter` | Inscription à la lettre d'information (`email`), enregistrée dans `newsletter.jsonl` |
 | `GET /api/contacts` | Liste des demandes. Nécessite `Authorization: Bearer <ADMIN_TOKEN>`. Désactivée si `ADMIN_TOKEN` est vide |
 
-**Validation** : nom (2 à 100 caractères), e-mail valide, téléphone facultatif, secteur (`hotel`, `comptabilite`, `btp`, `autre`), message (10 à 3 000 caractères). Les erreurs sont renvoyées en français, champ par champ (`400 { errors: { email: "..." } }`).
+**Validation** : nom (2 à 100 caractères), entreprise (2 à 120 caractères), e-mail valide, téléphone facultatif, secteur (`hotel`, `comptabilite`, `btp`, `autre`), message (10 à 3 000 caractères). Les erreurs sont renvoyées en français, champ par champ (`400 { errors: { email: "..." } }`).
 
 **Protections** :
 - CORS limité à `ALLOWED_ORIGINS`
@@ -97,7 +101,15 @@ cd server
 npm test
 ```
 
-15 tests : validation, enregistrement, CORS, champ piège, limite de débit, accès protégé.
+19 tests : validation, enregistrement, lettre d'information, CORS, champ piège, limite de débit, accès protégé.
+
+Tests navigateur (site servi sur le port 8080) :
+
+```powershell
+python tests/site_test.py
+```
+
+Avec `API_SITE_URL` (copie du site dont la balise `lahmim-api` pointe vers `API_URL`), les envois réels via l'API sont aussi testés.
 
 ### Déploiement (plus tard)
 

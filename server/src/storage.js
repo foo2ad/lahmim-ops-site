@@ -1,6 +1,7 @@
 'use strict';
 
-// Stockage simple des demandes : un fichier JSON Lines (une demande par ligne).
+// Stockage simple : un fichier JSON Lines (une entrée par ligne).
+// contacts.jsonl pour les demandes de contact, newsletter.jsonl pour les inscriptions.
 // Suffisant pour démarrer ; remplaçable par une base de données plus tard
 // sans toucher au reste du serveur (même interface : save / list).
 
@@ -9,8 +10,8 @@ const fsp = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-function createStorage(dataDir) {
-  const file = path.join(dataDir, 'contacts.jsonl');
+function createStorage(dataDir, fileName = 'contacts.jsonl') {
+  const file = path.join(dataDir, fileName);
   fs.mkdirSync(dataDir, { recursive: true });
 
   // Écritures en série pour ne jamais entrelacer deux lignes.

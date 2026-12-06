@@ -51,4 +51,21 @@ function validateContact(body) {
   return { ok: true, data, spam };
 }
 
-module.exports = { validateContact, LIMITS };
+/**
+ * Inscription à la lettre d'information : une adresse e-mail, rien d'autre.
+ * @param {unknown} body
+ */
+function validateNewsletter(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { ok: false, errors: { _form: 'Requête invalide.' } };
+  }
+  const email = clean(body.email).toLowerCase();
+  const lang = clean(body.lang) === 'en' ? 'en' : 'fr';
+  const spam = clean(body.website) !== '';
+  if (email.length > LIMITS.email || !EMAIL_RE.test(email)) {
+    return { ok: false, errors: { email: 'Indiquez une adresse e-mail valide.' } };
+  }
+  return { ok: true, data: { email, lang }, spam };
+}
+
+module.exports = { validateContact, validateNewsletter, LIMITS };
