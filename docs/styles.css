@@ -25,7 +25,9 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; color-scheme: dark; scroll-padding-top: 88px; }
+button, a, summary, select { touch-action: manipulation; }
+.big-title, .statement, .offer-row h3, .qa summary, .step h3, .section-top p, .lede { text-wrap: balance; }
 body {
   margin: 0;
   background: var(--ink);
