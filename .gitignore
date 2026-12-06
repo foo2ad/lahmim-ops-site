@@ -5,6 +5,10 @@
 server/data/
 *.jsonl
 
+# Captures des tests navigateur
+tests/screenshots/
+__pycache__/
+
 # Dépendances / outils
 node_modules/
 npm-debug.log*

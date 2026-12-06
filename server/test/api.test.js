@@ -54,7 +54,7 @@ test('validation : demande correcte acceptée et e-mail normalisé', () => {
 test('validation : champs obligatoires et formats', () => {
   const r = validateContact({ name: 'A', email: 'pas-un-email', phone: 'abc', sector: 'banque', message: 'court' });
   assert.equal(r.ok, false);
-  assert.deepEqual(Object.keys(r.errors).sort(), ['email', 'message', 'name', 'phone', 'sector']);
+  assert.deepEqual(Object.keys(r.errors).sort(), ['company', 'email', 'message', 'name', 'phone', 'sector']);
 });
 
 test('validation : longueur maximale', () => {

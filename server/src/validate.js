@@ -39,6 +39,7 @@ function validateContact(body) {
     if (data[field].length > max) errors[field] = `${max} caractères maximum.`;
   }
   if (!errors.name && data.name.length < 2) errors.name = 'Indiquez votre nom.';
+  if (!errors.company && data.company.length < 2) errors.company = 'Indiquez le nom de votre entreprise.';
   if (!errors.email && !EMAIL_RE.test(data.email)) errors.email = 'Indiquez une adresse e-mail valide.';
   if (!errors.phone && data.phone && !PHONE_RE.test(data.phone)) errors.phone = 'Ce numéro ne semble pas valide.';
   if (!errors.sector && !SECTORS.has(data.sector)) errors.sector = 'Secteur inconnu.';

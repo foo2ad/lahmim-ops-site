@@ -1,4 +1,4 @@
-/* Lahmim Ops — interactions du site */
+/* Lahmim Ops — interactions du site (FR / EN) */
 (function () {
   'use strict';
 
@@ -6,13 +6,69 @@
   doc.classList.add('js');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var DICT = window.LAHMIM_I18N || {};
   function $(id) { return document.getElementById(id); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
-  // Intro : un seul moment orchestré au chargement
-  // (setTimeout en secours : requestAnimationFrame ne tourne pas dans un onglet en arrière-plan)
+  /* ================= Langue ================= */
+  var LANG_KEY = 'lahmim-lang';
+  var lang = 'fr';
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* stockage indisponible */ } }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function t(key, vars) {
+    var s = (DICT[lang] && DICT[lang][key] !== undefined) ? DICT[lang][key] : (DICT.fr && DICT.fr[key]);
+    if (typeof s === 'string' && vars) s = s.replace(/\{(\w+)\}/g, function (m, v) { return vars[v] !== undefined ? vars[v] : m; });
+    return s;
+  }
+  function setMeta(sel, attr, value) { var el = document.querySelector(sel); if (el) el.setAttribute(attr, value); }
+
+  var onLangChange = []; // les composants s'abonnent pour se retraduire
+
+  function applyLang(next, animate) {
+    lang = DICT[next] ? next : 'fr';
+    doc.lang = lang;
+    $$('[data-i18n]').forEach(function (el) { var v = t(el.getAttribute('data-i18n')); if (typeof v === 'string') el.textContent = v; });
+    $$('[data-i18n-html]').forEach(function (el) { var v = t(el.getAttribute('data-i18n-html')); if (typeof v === 'string') el.innerHTML = v; });
+    $$('[data-i18n-attr]').forEach(function (el) {
+      el.getAttribute('data-i18n-attr').split(';').forEach(function (pair) {
+        var p = pair.split(':'); if (p.length === 2) el.setAttribute(p[0].trim(), t(p[1].trim()));
+      });
+    });
+    document.title = t('meta.title');
+    setMeta('meta[name="description"]', 'content', t('meta.description'));
+    setMeta('meta[property="og:title"]', 'content', t('meta.ogTitle'));
+    setMeta('meta[property="og:description"]', 'content', t('meta.ogDescription'));
+    setMeta('meta[property="og:locale"]', 'content', lang === 'fr' ? 'fr_FR' : 'en_US');
+    setMeta('meta[property="og:locale:alternate"]', 'content', lang === 'fr' ? 'en_US' : 'fr_FR');
+    $$('.lang-btn').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === lang ? 'true' : 'false'); });
+    onLangChange.forEach(function (fn) { fn(); });
+    if (animate && !reduceMotion) {
+      doc.classList.remove('lang-swap'); void doc.offsetWidth; doc.classList.add('lang-swap');
+      setTimeout(function () { doc.classList.remove('lang-swap'); }, 400);
+    }
+  }
+
+  // Langue de départ : ?lang= dans l'adresse, sinon le choix mémorisé, sinon le français
+  var param = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+  var initial = DICT[param] ? param : (DICT[read(LANG_KEY)] ? read(LANG_KEY) : 'fr');
+  lang = initial;
+
+  $$('.lang-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.dataset.lang === lang) return;
+      store(LANG_KEY, b.dataset.lang);
+      applyLang(b.dataset.lang, true);
+      // Garder l'adresse propre et partageable
+      if (history.replaceState) {
+        var u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u);
+      }
+    });
+  });
+
+  /* ================= Intro, en-tête ================= */
   var markReady = function () { doc.classList.add('ready'); };
   requestAnimationFrame(function () { requestAnimationFrame(markReady); });
-  setTimeout(markReady, 120);
+  setTimeout(markReady, 120); // secours si l'onglet est en arrière-plan
 
   var header = document.querySelector('.site-header');
   function onScroll() { header.classList.toggle('scrolled', window.scrollY > 10); }
@@ -20,11 +76,11 @@
   onScroll();
   $('year').textContent = String(new Date().getFullYear());
 
-  /* ---------- Zellige : le motif s'éclaire autour de la souris ---------- */
+  /* ================= Zellige : lumière autour de la souris ================= */
   var hero = $('hero');
   var lit = document.querySelector('.zellige-lit');
-  if (hero && lit) {
-    if (finePointer && !reduceMotion) {
+  if (hero && lit && !reduceMotion) {
+    if (finePointer) {
       var tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
       var step = function () {
         cx += (tx - cx) * 0.14; cy += (ty - cy) * 0.14;
@@ -39,11 +95,10 @@
       var r0 = hero.getBoundingClientRect();
       tx = cx = r0.width * 0.72; ty = cy = r0.height * 0.3;
       step();
-    } else if (!reduceMotion) {
-      // Écran tactile : la lumière dérive lentement toute seule
+    } else {
       var t0 = performance.now();
-      var drift = function (t) {
-        var s = (t - t0) / 1000, w = hero.offsetWidth, h = hero.offsetHeight;
+      var drift = function (now) {
+        var s = (now - t0) / 1000, w = hero.offsetWidth, h = hero.offsetHeight;
         lit.style.setProperty('--mx', (w * (0.5 + 0.35 * Math.sin(s * 0.35))) + 'px');
         lit.style.setProperty('--my', (h * (0.35 + 0.2 * Math.sin(s * 0.5 + 1))) + 'px');
         requestAnimationFrame(drift);
@@ -52,17 +107,17 @@
     }
   }
 
-  /* ---------- Titre : la phrase de l'agent change ---------- */
-  var rot = $('rot');
-  var phrases = ['répond aux clients.', 'relance les impayés.', 'prépare les devis.', 'classe l’administratif.', 'gère les rendez-vous.'];
+  /* ================= Titre : la phrase de l'agent change ================= */
+  var rot = $('rot'), rotIndex = 0;
+  function rotPhrases() { return t('hero.rot') || []; }
+  onLangChange.push(function () { if (rot) rot.textContent = rotPhrases()[rotIndex % rotPhrases().length]; });
   if (rot && !reduceMotion) {
-    var pi = 0;
     setInterval(function () {
       if (document.hidden) return;
       rot.classList.add('out');
       setTimeout(function () {
-        pi = (pi + 1) % phrases.length;
-        rot.textContent = phrases[pi];
+        rotIndex = (rotIndex + 1) % rotPhrases().length;
+        rot.textContent = rotPhrases()[rotIndex];
         rot.classList.remove('out');
         rot.classList.add('in-start');
         void rot.offsetWidth;
@@ -71,29 +126,36 @@
     }, 2800);
   }
 
-  /* ---------- Bureau : l'agent rédige, le visiteur valide ---------- */
-  var tickets = [
-    { channel: 'WhatsApp', from: 'Un client', incoming: 'Bonjour, vous avez de la place pour 2 personnes ce week-end\u00a0?',
-      draft: 'Bonjour, oui, il nous reste de la disponibilité samedi et dimanche. Souhaitez-vous que je bloque une chambre à votre nom\u00a0?' },
-    { channel: 'E-mail', from: 'Un prospect', incoming: 'Pouvez-vous m’envoyer un devis pour la rénovation d’une cuisine\u00a0?',
-      draft: 'Bonjour, merci pour votre demande. Pour préparer le devis, pourriez-vous nous indiquer la surface et vos disponibilités pour une visite\u00a0?' },
-    { channel: 'Relance', from: 'Facture échue depuis 15 jours', incoming: 'Facture n° 2026-118 toujours en attente de règlement.',
-      draft: 'Bonjour, sauf erreur de notre part, la facture n° 2026-118 reste à régler. Vous la trouverez en pièce jointe. Merci d’avance.' },
-    { channel: 'E-mail', from: 'Un client du cabinet', incoming: 'Quels documents dois-je vous fournir pour ma déclaration\u00a0?',
-      draft: 'Bonjour, voici la liste des pièces à nous transmettre. Je vous enverrai aussi un rappel une semaine avant l’échéance.' }
-  ];
+  /* ================= Bureau : l'agent rédige, le visiteur valide ================= */
   var ticket = $('ticket');
   if (ticket) {
     var tChannel = $('tChannel'), tFrom = $('tFrom'), tIncoming = $('tIncoming');
     var tState = $('tState'), tDraft = $('tDraft'), tEdit = $('tEdit'), tApprove = $('tApprove');
     var deskCount = $('deskCount'), deskHint = $('deskHint');
     var ti = 0, approved = 0, typingTimer = null, editing = false, started = false;
+    var state = 'idle'; // idle | writing | ready | editing | edited
+    var hintKey = 'desk.hint';
 
-    var typeDraft = function (text) {
+    var tickets = function () { return t('desk.tickets') || []; };
+    var countText = function () { return approved === 0 ? t('desk.count0') : approved === 1 ? t('desk.count1') : t('desk.countN', { n: approved }); };
+    var stateLabel = function () {
+      return { idle: t('desk.writing'), writing: t('desk.writing'), ready: t('desk.ready'), editing: t('desk.editing'), edited: t('desk.edited') }[state];
+    };
+    var renderStatic = function () {
+      var tk = tickets()[ti];
+      tChannel.textContent = tk.channel; tFrom.textContent = tk.from; tIncoming.textContent = tk.incoming;
+      tState.textContent = stateLabel();
+      tEdit.textContent = editing ? t('desk.done') : t('desk.edit');
+      deskCount.textContent = countText();
+      deskHint.textContent = t(hintKey);
+    };
+    var ready = function () { state = 'ready'; tState.textContent = stateLabel(); tEdit.disabled = tApprove.disabled = false; };
+    var typeDraft = function () {
+      var text = tickets()[ti].draft;
       clearInterval(typingTimer);
       tEdit.disabled = tApprove.disabled = true;
-      tState.textContent = 'L’agent rédige…';
-      if (reduceMotion) { tDraft.textContent = text; return ready(); }
+      state = 'writing'; tState.textContent = stateLabel();
+      if (reduceMotion) { tDraft.textContent = text; ready(); return; }
       tDraft.textContent = '';
       tDraft.classList.add('typing');
       var i = 0;
@@ -103,58 +165,57 @@
         if (i >= text.length) { clearInterval(typingTimer); tDraft.classList.remove('typing'); ready(); }
       }, 22);
     };
-    var ready = function () {
-      tState.textContent = 'Brouillon prêt — en attente de votre accord';
-      tEdit.disabled = tApprove.disabled = false;
-    };
-    var load = function (t) {
-      tChannel.textContent = t.channel; tFrom.textContent = t.from; tIncoming.textContent = t.incoming;
-      typeDraft(t.draft);
-    };
+    var load = function () { renderStatic(); typeDraft(); };
     var stopEditing = function () {
-      editing = false;
+      editing = false; state = 'edited';
       tDraft.setAttribute('contenteditable', 'false');
-      tEdit.textContent = 'Modifier';
-      tState.textContent = 'Brouillon modifié par vous';
+      renderStatic();
     };
+
+    // Changement de langue : le message en cours est retraduit
+    onLangChange.push(function () {
+      if (!started) { renderStatic(); return; }
+      if (editing) stopEditing();
+      if (state === 'writing') { typeDraft(); renderStatic(); return; }
+      tDraft.textContent = tickets()[ti].draft;
+      if (state === 'edited') state = 'ready';
+      renderStatic();
+    });
 
     tEdit.addEventListener('click', function () {
       if (editing) { stopEditing(); return; }
-      editing = true;
+      editing = true; state = 'editing';
       tDraft.setAttribute('contenteditable', 'true');
       tDraft.focus();
       var sel = window.getSelection(), range = document.createRange();
       range.selectNodeContents(tDraft); range.collapse(false); sel.removeAllRanges(); sel.addRange(range);
-      tEdit.textContent = 'Terminé';
-      tState.textContent = 'Vous modifiez le brouillon';
+      renderStatic();
     });
 
     tApprove.addEventListener('click', function () {
       if (editing) stopEditing();
       tEdit.disabled = tApprove.disabled = true;
       approved++;
-      deskCount.textContent = approved + (approved > 1 ? ' brouillons validés' : ' brouillon validé');
+      hintKey = approved === 1 ? 'desk.hint1' : 'desk.hintN';
+      deskCount.textContent = countText();
+      deskHint.textContent = t(hintKey);
       deskCount.classList.add('bump');
       setTimeout(function () { deskCount.classList.remove('bump'); }, 600);
-      deskHint.textContent = approved === 1
-        ? 'Envoyé, parce que vous l’avez décidé. Un nouveau message arrive.'
-        : 'C’est tout le principe : l’agent prépare, vous décidez.';
       ticket.classList.add('sent');
       setTimeout(function () {
         ticket.classList.add('leaving');
         setTimeout(function () {
           ticket.classList.remove('sent', 'leaving');
           ticket.classList.add('arriving');
-          ti = (ti + 1) % tickets.length;
-          load(tickets[ti]);
+          ti = (ti + 1) % tickets().length;
+          load();
           void ticket.offsetWidth;
           ticket.classList.remove('arriving');
         }, reduceMotion ? 0 : 550);
       }, reduceMotion ? 300 : 700);
     });
 
-    // L'agent commence à rédiger quand le bureau devient visible
-    var begin = function () { if (!started) { started = true; load(tickets[0]); } };
+    var begin = function () { if (!started) { started = true; load(); } };
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (es) {
         if (es[0].isIntersecting) { setTimeout(begin, reduceMotion ? 0 : 900); io.disconnect(); }
@@ -163,51 +224,51 @@
     } else { begin(); }
   }
 
-  /* ---------- Secteurs : onglets ---------- */
-  var sectorData = {
-    hotel: ['Répondre aux demandes de disponibilité', 'Confirmer les réservations et envoyer les informations d’arrivée', 'Relancer les acomptes en attente', 'Demander un avis après le séjour'],
-    compta: ['Collecter les pièces auprès de vos clients', 'Relancer avant chaque échéance', 'Répondre aux questions courantes', 'Classer les documents reçus'],
-    btp: ['Répondre aux demandes de devis', 'Relancer les factures et situations de travaux', 'Suivre les commandes fournisseurs', 'Tenir vos clients informés de l’avancement']
-  };
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  /* ================= Secteurs : onglets ================= */
+  var tabs = $$('.tab');
   var ink = document.querySelector('.tab-ink');
   var panel = $('panel-sector');
+  function currentTab() { return document.querySelector('.tab[aria-selected="true"]'); }
   function placeInk(tab) {
     if (!ink || !tab) return;
     ink.style.width = tab.offsetWidth + 'px';
     ink.style.transform = 'translateX(' + tab.offsetLeft + 'px)';
   }
+  function fillPanel(tab, animate) {
+    panel.innerHTML = '';
+    (t('sectors.list.' + tab.dataset.sector) || []).forEach(function (txt, i) {
+      var li = document.createElement('li');
+      li.textContent = txt;
+      if (animate) { li.className = 'pop'; li.style.animationDelay = (i * 60) + 'ms'; }
+      panel.appendChild(li);
+    });
+  }
   function selectTab(tab, focus) {
-    tabs.forEach(function (t) {
-      var on = t === tab;
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      t.tabIndex = on ? 0 : -1;
+    tabs.forEach(function (x) {
+      var on = x === tab;
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+      x.tabIndex = on ? 0 : -1;
     });
     placeInk(tab);
     panel.setAttribute('aria-labelledby', tab.id);
-    panel.innerHTML = '';
-    sectorData[tab.dataset.sector].forEach(function (txt, i) {
-      var li = document.createElement('li');
-      li.textContent = txt;
-      li.className = 'pop';
-      li.style.animationDelay = (i * 60) + 'ms';
-      panel.appendChild(li);
-    });
+    fillPanel(tab, true);
     if (focus) tab.focus();
   }
   tabs.forEach(function (tab, i) {
     tab.addEventListener('click', function () { selectTab(tab); });
     tab.addEventListener('keydown', function (e) {
       var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (e.key === 'Home') { e.preventDefault(); selectTab(tabs[0], true); return; }
+      if (e.key === 'End') { e.preventDefault(); selectTab(tabs[tabs.length - 1], true); return; }
       if (d) { e.preventDefault(); selectTab(tabs[(i + d + tabs.length) % tabs.length], true); }
     });
   });
-  var placeCurrent = function () { placeInk(document.querySelector('.tab[aria-selected="true"]')); };
+  var placeCurrent = function () { placeInk(currentTab()); };
+  onLangChange.push(function () { if (panel && currentTab()) { fillPanel(currentTab(), false); requestAnimationFrame(placeCurrent); } });
   window.addEventListener('resize', placeCurrent);
-  placeCurrent();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeCurrent);
 
-  /* ---------- Méthode : la ligne avance quand la section est visible ---------- */
+  /* ================= Méthode : la ligne avance à l'arrivée ================= */
   var steps = document.querySelector('.steps');
   if (steps) {
     var stepItems = steps.querySelectorAll('.step');
@@ -221,26 +282,30 @@
     } else { lightAll(); }
   }
 
-  /* ---------- Principe : interrupteurs ---------- */
-  var switches = Array.prototype.slice.call(document.querySelectorAll('.switch'));
+  /* ================= Principe : interrupteurs ================= */
+  var switches = $$('.switch');
   var sum = $('controlsSum');
-  function updateSum() {
-    var auto = switches.filter(function (s) { return s.getAttribute('aria-checked') === 'true'; }).length;
+  function renderSwitches() {
+    var auto = 0;
+    switches.forEach(function (s) {
+      var on = s.getAttribute('aria-checked') === 'true';
+      if (on) auto++;
+      s.parentNode.querySelector('.control-state').textContent = on ? t('why.auto') : t('why.manual');
+    });
     var manual = switches.length - auto;
-    if (auto === 0) sum.textContent = 'L’agent prépare tout. Vous validez chaque envoi.';
-    else if (manual === 0) sum.textContent = 'L’agent traite ces trois types de tâches seul. Vous pouvez reprendre la main à tout moment.';
-    else sum.textContent = 'L’agent traite ' + auto + ' type' + (auto > 1 ? 's' : '') + ' de tâche seul. Vous validez ' + (manual > 1 ? 'les ' + manual + ' autres.' : 'l’autre.');
+    if (auto === 0) sum.textContent = t('why.sumNone');
+    else if (manual === 0) sum.textContent = t('why.sumAll');
+    else sum.textContent = t('why.sumMix', { a: auto, s: auto > 1 ? 's' : '', rest: manual > 1 ? t('why.restN', { n: manual }) : t('why.rest1') });
   }
   switches.forEach(function (s) {
     s.addEventListener('click', function () {
-      var on = s.getAttribute('aria-checked') !== 'true';
-      s.setAttribute('aria-checked', on ? 'true' : 'false');
-      s.parentNode.querySelector('.control-state').textContent = on ? 'L’agent répond seul' : 'Vous validez d’abord';
-      updateSum();
+      s.setAttribute('aria-checked', s.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+      renderSwitches();
     });
   });
+  onLangChange.push(renderSwitches);
 
-  /* ---------- Pied de page : reflet qui suit la souris ---------- */
+  /* ================= Pied de page : reflet qui suit la souris ================= */
   var giant = document.querySelector('.giant');
   if (giant && finePointer && !reduceMotion) {
     document.querySelector('.site-footer').addEventListener('pointermove', function (e) {
@@ -249,116 +314,152 @@
     });
   }
 
-  /* ---------- Formulaire en phrase ---------- */
+  /* ================= Formulaire en phrase ================= */
   var form = $('contactForm');
-  if (!form) return;
+  if (form) {
+    // Les champs s'élargissent avec le texte : copie invisible, même typographie
+    var mirror = document.createElement('span');
+    mirror.setAttribute('aria-hidden', 'true');
+    mirror.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0;';
+    form.appendChild(mirror);
+    var growers = $$('[data-grow]', form);
+    var grow = function (input) {
+      mirror.textContent = input.value || input.placeholder || '';
+      input.style.width = Math.min(form.clientWidth - 40, Math.ceil(mirror.offsetWidth) + 10) + 'px';
+    };
+    growers.forEach(function (inp) { inp.addEventListener('input', function () { grow(inp); }); });
+    var growAll = function () { growers.forEach(grow); };
 
-  // Les champs s'élargissent avec le texte saisi
-  // Mesure fidèle : une copie invisible du texte, dans la même typographie que la phrase
-  var mirror = document.createElement('span');
-  mirror.setAttribute('aria-hidden', 'true');
-  mirror.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0;';
-  form.appendChild(mirror);
-  function grow(input) {
-    mirror.textContent = input.value || input.placeholder || '';
-    var max = form.clientWidth - 40;
-    input.style.width = Math.min(max, Math.ceil(mirror.offsetWidth) + 10) + 'px';
-  }
-  var growers = Array.prototype.slice.call(form.querySelectorAll('[data-grow]'));
-  growers.forEach(function (inp) { inp.addEventListener('input', function () { grow(inp); }); });
-  var growAll = function () { growers.forEach(grow); };
-  growAll();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(growAll);
-  window.addEventListener('resize', growAll);
+    var textarea = $('f-message');
+    var autosize = function () { textarea.style.height = 'auto'; textarea.style.height = textarea.scrollHeight + 'px'; };
+    textarea.addEventListener('input', autosize);
 
-  var textarea = $('f-message');
-  function autosize() { textarea.style.height = 'auto'; textarea.style.height = textarea.scrollHeight + 'px'; }
-  textarea.addEventListener('input', autosize);
-  autosize();
+    var select = $('f-sector');
+    var selectState = function () {
+      select.classList.toggle('empty', !select.value);
+      mirror.textContent = select.options[select.selectedIndex].text;
+      select.style.width = (Math.ceil(mirror.offsetWidth) + 34) + 'px';
+    };
+    select.addEventListener('change', selectState);
 
-  var select = $('f-sector');
-  function selectState() {
-    select.classList.toggle('empty', !select.value);
-    mirror.textContent = select.options[select.selectedIndex].text;
-    select.style.width = (Math.ceil(mirror.offsetWidth) + 34) + 'px';
-  }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(selectState);
-  window.addEventListener('resize', selectState);
-  select.addEventListener('change', selectState);
-  selectState();
+    var layoutForm = function () { growAll(); autosize(); selectState(); };
+    onLangChange.push(layoutForm);
+    window.addEventListener('resize', layoutForm);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutForm);
 
-  var statusEl = $('formStatus'), errorsEl = $('formErrors'), submitBtn = $('submitBtn');
-  var apiMeta = document.querySelector('meta[name="lahmim-api"]');
-  var API_URL = apiMeta ? apiMeta.getAttribute('content').trim() : '';
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  var PHONE_RE = /^[+0-9 ().-]{6,30}$/;
-  var FIELDS = ['name', 'company', 'sector', 'message', 'email', 'phone'];
+    var statusEl = $('formStatus'), errorsBox = $('formErrors'), errorList = $('errorList');
+    var fallback = $('fallback'), mailtoBtn = $('mailtoBtn'), copyBtn = $('copyBtn'), submitBtn = $('submitBtn');
+    var apiMeta = document.querySelector('meta[name="lahmim-api"]');
+    var API_URL = apiMeta ? apiMeta.getAttribute('content').trim() : '';
+    var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    var FIELDS = ['name', 'company', 'message', 'email'];
+    var lastErrors = {}, lastStatus = null, sending = false;
 
-  function val(name) { return (form.elements[name].value || '').trim(); }
-  function validate(d) {
-    var e = {};
-    if (d.name.length < 2) e.name = 'Indiquez votre nom.';
-    if (d.message.length < 10) e.message = 'Décrivez ce qui vous prend du temps (10 caractères minimum).';
-    if (!EMAIL_RE.test(d.email)) e.email = 'Indiquez une adresse e-mail valide.';
-    if (d.phone && !PHONE_RE.test(d.phone)) e.phone = 'Ce numéro de téléphone ne semble pas valide.';
-    return e;
-  }
-  function showErrors(errors) {
-    errorsEl.innerHTML = '';
+    var val = function (n) { return (form.elements[n].value || '').trim(); };
+    var collect = function () {
+      return { name: val('name'), company: val('company'), sector: val('sector'), message: val('message'), email: val('email'), website: val('website') };
+    };
+    var validate = function (d) {
+      var e = {};
+      if (d.name.length < 2) e.name = true;
+      if (d.company.length < 2) e.company = true;
+      if (d.message.length < 10) e.message = true;
+      if (!EMAIL_RE.test(d.email)) e.email = true;
+      return e;
+    };
+    var renderErrors = function () {
+      errorList.innerHTML = '';
+      var any = false;
+      FIELDS.forEach(function (f) {
+        var el = form.elements[f], bad = !!lastErrors[f];
+        el.closest('.slot').classList.toggle('bad', bad);
+        el.setAttribute('aria-invalid', bad ? 'true' : 'false');
+        if (bad) {
+          any = true;
+          var li = document.createElement('li'), a = document.createElement('a');
+          a.href = '#' + el.id; a.textContent = t('form.err.' + f);
+          a.addEventListener('click', function (ev) { ev.preventDefault(); el.focus(); });
+          li.appendChild(a); errorList.appendChild(li);
+        }
+      });
+      errorsBox.hidden = !any;
+    };
+    var renderStatus = function () {
+      statusEl.className = 'form-status' + (lastStatus ? ' ' + lastStatus.kind : '');
+      statusEl.textContent = lastStatus ? t(lastStatus.key) : '';
+      submitBtn.textContent = sending ? t('form.sending') : t('form.submit');
+    };
+    var buildMailto = function (d) {
+      var sectorText = d.sector ? select.querySelector('option[value="' + d.sector + '"]').textContent : '';
+      var body = t('form.mail.name') + ' : ' + d.name + '\n' +
+        t('form.mail.company') + ' : ' + d.company + '\n' +
+        (sectorText ? t('form.mail.sector') + ' : ' + sectorText + '\n' : '') +
+        t('form.mail.email') + ' : ' + d.email + '\n\n' +
+        t('form.mail.need') + ' :\n' + d.message;
+      return 'mailto:contact@lahmimops.net?subject=' + encodeURIComponent(t('form.mail.subject') + ' — ' + d.company) + '&body=' + encodeURIComponent(body);
+    };
+    onLangChange.push(function () {
+      renderErrors(); renderStatus();
+      if (!fallback.hidden) mailtoBtn.href = buildMailto(collect());
+      copyBtn.textContent = t('form.static.copy');
+    });
+
+    // Une erreur disparaît dès que le champ est corrigé
     FIELDS.forEach(function (f) {
-      var el = form.elements[f];
-      var bad = !!errors[f];
-      el.closest('.slot').classList.toggle('bad', bad);
-      el.setAttribute('aria-invalid', bad ? 'true' : 'false');
-      if (bad) { var li = document.createElement('li'); li.textContent = errors[f]; errorsEl.appendChild(li); }
+      form.elements[f].addEventListener('input', function () {
+        if (lastErrors[f] && !validate(collect())[f]) { delete lastErrors[f]; renderErrors(); }
+      });
+    });
+
+    copyBtn.addEventListener('click', function () {
+      var done = function () { copyBtn.textContent = t('form.static.copied'); setTimeout(function () { copyBtn.textContent = t('form.static.copy'); }, 2000); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('contact@lahmimops.net').then(done, function () {});
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (sending) return;
+      var d = collect();
+      lastErrors = validate(d);
+      lastStatus = null;
+      fallback.hidden = true;
+      renderErrors(); renderStatus();
+      var first = FIELDS.filter(function (f) { return lastErrors[f]; })[0];
+      if (first) { errorsBox.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }); form.elements[first].focus({ preventScroll: true }); return; }
+
+      // Pas d'API en ligne (GitHub Pages) : on n'affiche JAMAIS un faux « envoyé ».
+      if (!API_URL) {
+        mailtoBtn.href = buildMailto(d);
+        fallback.hidden = false;
+        fallback.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+        return;
+      }
+
+      sending = true; submitBtn.disabled = true; renderStatus();
+      fetch(API_URL.replace(/\/$/, '') + '/api/contact', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ lang: lang }, d))
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (json) { return { ok: res.ok, status: res.status, json: json }; });
+      }).then(function (r) {
+        if (r.ok && r.json.ok) {
+          form.reset(); layoutForm();
+          lastStatus = { kind: 'ok', key: 'form.ok' };
+        } else if (r.status === 400 && r.json.errors) {
+          FIELDS.forEach(function (f) { if (r.json.errors[f]) lastErrors[f] = true; });
+          renderErrors();
+          if (!Object.keys(lastErrors).length) lastStatus = { kind: 'bad', key: 'form.fail' };
+        } else if (r.status === 429) {
+          lastStatus = { kind: 'bad', key: 'form.rate' };
+        } else { throw new Error('HTTP ' + r.status); }
+      }).catch(function () {
+        lastStatus = { kind: 'bad', key: 'form.fail' };
+      }).then(function () {
+        sending = false; submitBtn.disabled = false; renderStatus();
+      });
     });
   }
-  function setStatus(text, kind) { statusEl.textContent = text; statusEl.className = 'form-status' + (kind ? ' ' + kind : ''); }
 
-  function mailtoFallback(d) {
-    var sectors = { hotel: 'Hôtellerie', comptabilite: 'Cabinet comptable', btp: 'BTP', autre: 'Autre' };
-    var body = 'Nom : ' + d.name + '\n' +
-      (d.company ? 'Entreprise : ' + d.company + '\n' : '') +
-      (d.sector ? 'Secteur : ' + (sectors[d.sector] || d.sector) + '\n' : '') +
-      'E-mail : ' + d.email + '\n' +
-      (d.phone ? 'Téléphone : ' + d.phone + '\n' : '') +
-      '\nCe qui nous prend le plus de temps :\n' + d.message;
-    window.location.href = 'mailto:contact@lahmimops.net?subject=' +
-      encodeURIComponent('Demande de devis — ' + (d.company || d.name)) + '&body=' + encodeURIComponent(body);
-    setStatus('Votre messagerie s’ouvre avec votre demande déjà rédigée. Il ne reste qu’à l’envoyer. Si rien ne s’ouvre, écrivez-nous à contact@lahmimops.net.', 'ok');
-  }
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var d = { name: val('name'), company: val('company'), email: val('email'), phone: val('phone'), sector: val('sector'), message: val('message'), website: val('website') };
-    var errors = validate(d);
-    showErrors(errors);
-    var first = FIELDS.filter(function (f) { return errors[f]; })[0];
-    if (first) { form.elements[first].focus(); setStatus(''); return; }
-    if (d.website) { setStatus('Merci, votre demande a bien été envoyée.', 'ok'); return; }
-    if (!API_URL) { mailtoFallback(d); return; }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Envoi en cours…';
-    setStatus('');
-    fetch(API_URL.replace(/\/$/, '') + '/api/contact', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d)
-    }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (json) { return { ok: res.ok, status: res.status, json: json }; });
-    }).then(function (r) {
-      if (r.ok) {
-        form.reset(); growAll(); autosize(); selectState();
-        setStatus('Merci, votre demande a bien été envoyée. Nous revenons vers vous très vite.', 'ok');
-      } else if (r.status === 400 && r.json.errors) {
-        showErrors(r.json.errors);
-      } else if (r.status === 429) {
-        setStatus('Trop de demandes envoyées. Réessayez dans quelques minutes ou écrivez-nous à contact@lahmimops.net.', 'bad');
-      } else { throw new Error('HTTP ' + r.status); }
-    }).catch(function () {
-      setStatus('L’envoi n’a pas abouti. Écrivez-nous directement à contact@lahmimops.net.', 'bad');
-    }).then(function () {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Envoyer ma demande';
-    });
-  });
+  /* ================= Démarrage ================= */
+  applyLang(lang, false);
+  if (form) { requestAnimationFrame(function () { var ev = document.createEvent('Event'); ev.initEvent('resize', true, true); window.dispatchEvent(ev); }); }
 })();
