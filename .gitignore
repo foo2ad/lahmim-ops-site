@@ -1,0 +1,12 @@
+# Secrets et données — ne jamais commiter
+.env
+.env.*
+!.env.example
+server/data/
+*.jsonl
+
+# Dépendances / outils
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db

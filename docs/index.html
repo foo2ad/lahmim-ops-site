@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lahmim Ops — Agents IA pour les entreprises, Marrakech</title>
+<meta name="description" content="Lahmim Ops conçoit et gère des agents IA qui prennent en charge le travail répétitif de votre entreprise : réponses aux clients, administratif, relances. Vous gardez la main.">
+<meta name="theme-color" content="#060a14">
+<!-- Adresse de l'API de contact. Vide = le formulaire ouvre la messagerie du visiteur (mode GitHub Pages). -->
+<meta name="lahmim-api" content="">
+<meta property="og:title" content="Lahmim Ops — Votre agent travaille. Vous gardez la main.">
+<meta property="og:description" content="Des agents IA qui prennent en charge le travail répétitif des entreprises marocaines.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="site-header" id="top">
+  <div class="wrap header-inner">
+    <a class="wordmark" href="#top" aria-label="Lahmim Ops, retour en haut">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l4.1 9.9L30 16l-9.9 4.1L16 30l-4.1-9.9L2 16l9.9-4.1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="16" r="3.2" fill="#2563eb"/></svg>
+      <span>Lahmim Ops</span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#services">Services</a>
+      <a href="#methode">Méthode</a>
+      <a href="#principe">Principe</a>
+      <a class="btn btn-small" href="#contact">Parlons-en</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero" id="hero">
+    <div class="zellige" aria-hidden="true"></div>
+    <div class="zellige zellige-lit" aria-hidden="true"></div>
+
+    <div class="wrap hero-inner">
+      <p class="hero-kicker">Agents IA pour les entreprises, à Marrakech</p>
+
+      <h1 class="headline" aria-label="Votre agent s’occupe du travail répétitif. Vous gardez la main.">
+        <span class="line" aria-hidden="true"><span class="line-in">Votre agent</span></span>
+        <span class="line rotator" aria-hidden="true"><span class="line-in"><span class="rot" id="rot">répond aux clients.</span></span></span>
+        <span class="line" aria-hidden="true"><span class="line-in muted-line">Vous gardez la main.</span></span>
+      </h1>
+
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="lede">Lahmim Ops conçoit et gère des agents IA qui prennent en charge le travail répétitif : réponses aux clients, administratif, relances. Vous vous consacrez à votre entreprise.</p>
+          <div class="hero-actions">
+            <a class="btn" href="#contact">Demander un devis</a>
+            <a class="link" href="#methode">Comment ça marche</a>
+          </div>
+        </div>
+
+        <!-- Bureau interactif : le visiteur joue le rôle du dirigeant -->
+        <div class="desk" id="desk" aria-label="Démonstration : l’agent rédige, vous validez">
+          <div class="desk-top">
+            <span class="desk-title"><i class="dot"></i>Votre agent</span>
+            <span class="desk-count" id="deskCount" aria-live="polite">0 brouillon validé</span>
+          </div>
+
+          <article class="ticket" id="ticket">
+            <header class="ticket-head">
+              <span class="channel" id="tChannel">WhatsApp</span>
+              <span class="from" id="tFrom">Un client</span>
+            </header>
+            <p class="incoming" id="tIncoming">Bonjour, vous avez de la place pour 2 personnes ce week-end ?</p>
+            <div class="draft">
+              <span class="draft-label" id="tState">L’agent rédige…</span>
+              <p class="draft-text" id="tDraft" spellcheck="false"></p>
+            </div>
+            <footer class="ticket-actions">
+              <button class="act act-ghost" type="button" id="tEdit" disabled>Modifier</button>
+              <button class="act act-solid" type="button" id="tApprove" disabled>Valider et envoyer</button>
+            </footer>
+            <span class="stamp" aria-hidden="true">Envoyé</span>
+          </article>
+
+          <p class="desk-hint" id="deskHint">À vous de jouer : validez le brouillon, ou modifiez-le avant.</p>
+          <div class="desk-stack" aria-hidden="true"><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SERVICES ===================== -->
+  <section class="section services" id="services" aria-labelledby="services-title">
+    <div class="wrap">
+      <h2 class="big-title" id="services-title">Ce que nous faisons</h2>
+
+      <div class="offer">
+        <article class="offer-row">
+          <h3>Agents IA pour la communication client</h3>
+          <p>Un agent répond à vos clients, prépare les messages et assure les relances, jour et nuit.</p>
+        </article>
+        <article class="offer-row">
+          <h3>Automatisation des workflows</h3>
+          <p>Vos tâches administratives répétitives s’enchaînent seules, de la demande jusqu’au suivi.</p>
+        </article>
+      </div>
+
+      <div class="sectors">
+        <div class="sectors-intro">
+          <h3>Selon votre métier</h3>
+          <p>Hôtels, cabinets comptables, entreprises du BTP : voici le genre de tâches qu’un agent peut prendre en charge.</p>
+        </div>
+        <div class="sector-box">
+          <div class="tabs" role="tablist" aria-label="Secteurs">
+            <button class="tab" role="tab" id="tab-hotel" aria-controls="panel-sector" aria-selected="true" data-sector="hotel">Hôtels</button>
+            <button class="tab" role="tab" id="tab-compta" aria-controls="panel-sector" aria-selected="false" tabindex="-1" data-sector="compta">Cabinets comptables</button>
+            <button class="tab" role="tab" id="tab-btp" aria-controls="panel-sector" aria-selected="false" tabindex="-1" data-sector="btp">BTP</button>
+            <span class="tab-ink" aria-hidden="true"></span>
+          </div>
+          <ul class="sector-list" id="panel-sector" role="tabpanel" aria-labelledby="tab-hotel">
+            <li>Répondre aux demandes de disponibilité</li>
+            <li>Confirmer les réservations et envoyer les informations d’arrivée</li>
+            <li>Relancer les acomptes en attente</li>
+            <li>Demander un avis après le séjour</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MÉTHODE ===================== -->
+  <section class="section method" id="methode" aria-labelledby="methode-title">
+    <div class="wrap">
+      <div class="method-head">
+        <h2 class="big-title" id="methode-title">Comment ça marche</h2>
+        <p>Une mise en place progressive, pensée avec vous et pour votre façon de travailler.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <span class="step-n" aria-hidden="true">1</span>
+          <h3>Échange</h3>
+          <p>Nous étudions votre activité et repérons les tâches qui vous prennent le plus de temps.</p>
+        </li>
+        <li class="step">
+          <span class="step-n" aria-hidden="true">2</span>
+          <h3>Conception</h3>
+          <p>Nous concevons l’agent autour de vos outils, de vos règles et de votre ton.</p>
+        </li>
+        <li class="step">
+          <span class="step-n" aria-hidden="true">3</span>
+          <h3>Mise en service</h3>
+          <p>L’agent démarre sur un périmètre précis. Vous validez ses réponses avant tout envoi.</p>
+        </li>
+        <li class="step">
+          <span class="step-n" aria-hidden="true">4</span>
+          <h3>Suivi</h3>
+          <p>Nous gérons l’agent au quotidien et l’ajustons selon vos retours.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== PRINCIPE ===================== -->
+  <section class="section principle" id="principe" aria-labelledby="principe-title">
+    <div class="wrap principle-grid">
+      <div class="principle-copy">
+        <h2 class="statement" id="principe-title">Rien ne part sans votre accord.</h2>
+        <p>Vous décidez de ce que l’agent fait seul et de ce qu’il vous soumet d’abord. Essayez.</p>
+      </div>
+
+      <div class="controls" aria-label="Exemple de réglages de l’agent">
+        <div class="control">
+          <span class="control-name" id="c1">Questions courantes des clients</span>
+          <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="c1"><span class="knob"></span></button>
+          <span class="control-state">L’agent répond seul</span>
+        </div>
+        <div class="control">
+          <span class="control-name" id="c2">Devis et propositions</span>
+          <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="c2"><span class="knob"></span></button>
+          <span class="control-state">Vous validez d’abord</span>
+        </div>
+        <div class="control">
+          <span class="control-name" id="c3">Relances de paiement</span>
+          <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="c3"><span class="knob"></span></button>
+          <span class="control-state">Vous validez d’abord</span>
+        </div>
+        <p class="controls-sum" id="controlsSum" aria-live="polite">L’agent traite 1 type de tâche seul. Vous validez les 2 autres.</p>
+      </div>
+
+      <dl class="pillars">
+        <div><dt>Sur mesure</dt><dd>Chaque agent suit vos règles, vos outils et votre façon de parler à vos clients.</dd></div>
+        <div><dt>Une équipe à Marrakech</dt><dd>Un interlocuteur proche, qui connaît le terrain et vous accompagne dans la durée.</dd></div>
+        <div><dt>Géré pour vous</dt><dd>Nous surveillons, corrigeons et faisons évoluer l’agent. Vous n’avez rien à maintenir.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ===================== CONTACT ===================== -->
+  <section class="section contact" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <div class="contact-head">
+        <h2 class="big-title" id="contact-title">Parlons de votre entreprise</h2>
+        <p>Complétez la phrase, nous revenons vers vous avec une proposition et un devis. Ou écrivez-nous à <a href="mailto:contact@lahmimops.net">contact@lahmimops.net</a>.</p>
+      </div>
+
+      <form class="madlib" id="contactForm" novalidate>
+        <p class="sentence">
+          Bonjour, je m’appelle
+          <span class="slot"><label class="sr" for="f-name">Votre nom</label><input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100" placeholder="votre nom" data-grow></span>,
+          je dirige
+          <span class="slot"><label class="sr" for="f-company">Votre entreprise</label><input id="f-company" name="company" type="text" autocomplete="organization" maxlength="120" placeholder="votre entreprise" data-grow></span>
+          dans
+          <span class="slot slot-select"><label class="sr" for="f-sector">Votre secteur</label><select id="f-sector" name="sector">
+            <option value="">quel secteur ?</option>
+            <option value="hotel">l’hôtellerie</option>
+            <option value="comptabilite">la comptabilité</option>
+            <option value="btp">le BTP</option>
+            <option value="autre">un autre secteur</option>
+          </select></span>.
+          Ce qui nous prend le plus de temps&nbsp;:
+        </p>
+        <div class="slot slot-block">
+          <label class="sr" for="f-message">Votre besoin</label>
+          <textarea id="f-message" name="message" rows="2" required maxlength="3000" placeholder="par exemple, répondre aux demandes des clients sur WhatsApp et relancer les factures"></textarea>
+        </div>
+        <p class="sentence">
+          Vous pouvez me répondre à
+          <span class="slot"><label class="sr" for="f-email">Votre e-mail</label><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="160" placeholder="votre e-mail" data-grow></span>
+          <span class="soft">ou au</span>
+          <span class="slot"><label class="sr" for="f-phone">Votre téléphone (facultatif)</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="téléphone, si vous voulez" data-grow></span>.
+        </p>
+
+        <div class="hp" aria-hidden="true">
+          <label for="f-website">Ne pas remplir</label>
+          <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="madlib-foot">
+          <button class="btn btn-big" type="submit" id="submitBtn">Envoyer ma demande</button>
+          <ul class="errors" id="formErrors" aria-live="assertive"></ul>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-row">
+      <span>Agents IA pour les entreprises. Marrakech, Maroc.</span>
+      <a href="mailto:contact@lahmimops.net">contact@lahmimops.net</a>
+      <span>© <span id="year">2026</span> Lahmim Ops</span>
+    </div>
+    <p class="giant" aria-hidden="true">Lahmim Ops</p>
+  </div>
+</footer>
+
+<script src="main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "lahmim-ops-contact-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API du formulaire de contact du site Lahmim Ops. Node.js pur, aucune dépendance.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "UNLICENSED"
+}
