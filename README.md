@@ -1,9 +1,14 @@
 # Lahmim Ops — site web
 
-Site de Lahmim Ops, société marocaine (Marrakech) qui conçoit et gère des agents IA pour les entreprises.
+Site de Lahmim Ops, société marocaine (Marrakech) qui conçoit et gère des agents IA pour les entreprises. Bilingue : français (par défaut) et anglais.
+
+- En ligne : https://foo2ad.github.io/lahmim-ops-site/ (anglais : `?lang=en`)
+- Dépôt : https://github.com/foo2ad/lahmim-ops-site
 
 ```
 docs/      Front end statique (HTML, CSS, JS), publié tel quel sur GitHub Pages
+           i18n.js = tous les textes FR et EN (une clé par texte)
+tests/     Tests navigateur (Playwright, Python) : langues, formulaire, mobile
 server/    API du formulaire de contact (Node.js, aucune dépendance)
 ```
 
@@ -25,7 +30,7 @@ Ou bien ouvrir directement `docs/index.html` dans le navigateur.
 
 1. Sur GitHub, ouvrir le dépôt, puis **Settings → Pages**.
 2. Source : **Deploy from a branch**, branche `main`, dossier `/docs`.
-3. Le site est publié sur `https://<utilisateur>.github.io/lahmim-ops-site/`.
+3. Le site est publié sur `https://foo2ad.github.io/lahmim-ops-site/`.
 
 ### Le formulaire de contact
 
@@ -44,7 +49,7 @@ Le front end lit l'adresse de l'API dans cette balise de `docs/index.html` :
 2. Dans GitHub, **Settings → Pages → Custom domain** : `lahmimops.net`. GitHub ajoute un fichier `docs/CNAME`.
 3. Chez Namecheap, **Advanced DNS** :
    - 4 enregistrements `A` pour `@` : `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - 1 enregistrement `CNAME` pour `www` vers `<utilisateur>.github.io`
+   - 1 enregistrement `CNAME` pour `www` vers `foo2ad.github.io`
 4. Une fois le DNS propagé, cocher **Enforce HTTPS** dans GitHub.
 5. Pour les e-mails `contact@lahmimops.net` (Zoho Mail), ajouter les enregistrements `MX`, `SPF` et `DKIM` fournis par Zoho. Ils ne touchent pas au site.
 
