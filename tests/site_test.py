@@ -4,6 +4,10 @@ Prérequis :
   - le site servi sur SITE_URL (par défaut http://localhost:8080/)
   - l'API de contact sur API_URL (par défaut http://localhost:3000), avec
     ALLOWED_ORIGINS contenant l'origine du site
+  - pour le test « avec API » : une copie de docs/ dont la balise
+    <meta name="lahmim-api"> contient API_URL, servie sur API_SITE_URL
+    (son origine doit figurer dans ALLOWED_ORIGINS de l'API). Sans
+    API_SITE_URL, ce test est sauté et signalé comme tel.
   - pip install playwright && python -m playwright install chromium
 
 Lancement :  python tests/site_test.py
@@ -17,6 +21,7 @@ from playwright.sync_api import sync_playwright
 
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:8080/")
 API_URL = os.environ.get("API_URL", "http://localhost:3000")
+API_SITE_URL = os.environ.get("API_SITE_URL", "")
 SHOTS = Path(__file__).parent / "screenshots"
 SHOTS.mkdir(exist_ok=True)
 
@@ -45,13 +50,6 @@ def fill_valid(page):
     page.fill("#f-company", "Riad Test")
     page.fill("#f-email", "sara@example.com")
     page.fill("#f-message", "Answering booking requests on WhatsApp takes hours every day.")
-
-
-def with_api(route):
-    """Sert index.html avec l'adresse de l'API renseignée (mode « API en ligne »)."""
-    resp = route.fetch()
-    body = resp.text().replace('<meta name="lahmim-api" content="">', f'<meta name="lahmim-api" content="{API_URL}">')
-    route.fulfill(response=resp, body=body)
 
 
 def main():
@@ -113,10 +111,25 @@ def main():
 
         # ---------- Formulaire avec API ----------
         print("\n== Formulaire avec API ==")
+        if not API_SITE_URL:
+            print("  SKIP  API_SITE_URL non défini : test avec API non lancé")
+        else:
+            run_api_tests(browser)
+
+        # ---------- Mobile ----------
+        mobile_tests(browser)
+        browser.close()
+
+    failed = [r for r in results if not r[1]]
+    print(f"\n== Résumé ==\nPassed: {len(results) - len(failed)}  Failed: {len(failed)}")
+    sys.exit(1 if failed else 0)
+
+
+def run_api_tests(browser):
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         page = ctx.new_page()
-        page.route(re.compile(r".*/(index\.html)?(\?.*)?$"), lambda r: with_api(r) if r.request.resource_type == "document" else r.continue_())
-        page.goto(SITE_URL + "?lang=en")
+        page.goto(API_SITE_URL + "?lang=en")
+        check("copie de test configurée avec l'API", page.get_attribute('meta[name="lahmim-api"]', "content") == API_URL)
         page.wait_for_timeout(1000)
         fill_valid(page)
         page.click("#submitBtn")
@@ -135,7 +148,8 @@ def main():
         check("état d'erreur si l'API échoue, avec l'e-mail", "contact@lahmimops.net" in status, status)
         ctx.close()
 
-        # ---------- Mobile ----------
+
+def mobile_tests(browser):
         print("\n== Mobile 375 px ==")
         ctx = browser.new_context(viewport={"width": 375, "height": 812}, device_scale_factor=2, is_mobile=True, has_touch=True)
         page = ctx.new_page()
@@ -147,12 +161,6 @@ def main():
             check(f"sélecteur FR | EN visible sur mobile ({lang})", page.locator(".lang").is_visible())
             page.screenshot(path=str(SHOTS / f"mobile-{lang}.png"), full_page=True)
         ctx.close()
-
-        browser.close()
-
-    failed = [r for r in results if not r[1]]
-    print(f"\n== Résumé ==\nPassed: {len(results) - len(failed)}  Failed: {len(failed)}")
-    sys.exit(1 if failed else 0)
 
 
 if __name__ == "__main__":

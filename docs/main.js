@@ -338,7 +338,8 @@
     var selectState = function () {
       select.classList.toggle('empty', !select.value);
       mirror.textContent = select.options[select.selectedIndex].text;
-      select.style.width = (Math.ceil(mirror.offsetWidth) + 34) + 'px';
+      var cs = getComputedStyle(select);
+      select.style.width = (Math.ceil(mirror.offsetWidth) + parseFloat(cs.paddingRight) + parseFloat(cs.paddingLeft) + 14) + 'px';
     };
     select.addEventListener('change', selectState);
 
