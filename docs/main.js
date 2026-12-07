@@ -393,25 +393,56 @@
       if (on) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
     });
   }
-  // La question s'écrit lettre par lettre derrière un curseur qui clignote : une courte pause
-  // (curseur seul), puis la frappe, environ 2 s quelle que soit la longueur. Le curseur reste ensuite.
+  // La question s'écrit lettre par lettre derrière un curseur : une courte pause (le curseur clignote),
+  // puis la frappe (curseur plein), environ 2 s quelle que soit la longueur. Le curseur reste ensuite et clignote.
+  // La frappe attend la fin du chargement : arrivé directement sur une étape (lien, rechargement, retour),
+  // le visiteur la voit s'écrire depuis le vide.
+  var pageLoaded = document.readyState === 'complete';
+  var stepsWaiting = [];
+  var typeIO = null;
+  function inView(node) {
+    var r = node.getBoundingClientRect();
+    return r.bottom >= -1 && r.top <= window.innerHeight + 1;
+  }
   function playStep(step) {
     if (step.classList.contains('played') || step.getAttribute('data-playing')) return;
     var typed = step.querySelector('.j-typed');
     var key = typed.getAttribute('data-key');
     if (reduce || !hasIO) { typed.textContent = t(key); step.classList.add('played'); return; }
+    if (!pageLoaded) { if (stepsWaiting.indexOf(step) < 0) stepsWaiting.push(step); return; }
+    var run = step.jRun = (step.jRun || 0) + 1;
     step.setAttribute('data-playing', '1');
     typed.classList.add('typing');
     var i = 0;
     later(function s() {
+      if (step.jRun !== run) return; // l'étape a été relancée entre-temps
+      if (!i && !inView(typed.parentNode)) {
+        // barre seulement traversée : elle s'écrira quand le visiteur y reviendra
+        step.removeAttribute('data-playing');
+        typeIO.observe(typed.parentNode);
+        return;
+      }
       var text = t(key); // relu à chaque lettre : un changement de langue en cours de frappe est suivi
       i += 1;
       typed.textContent = text.slice(0, i);
+      typed.classList.add('keying');
       var pace = Math.min(70, Math.max(34, 2200 / text.length));
       if (i < text.length) { later(s, pace * (0.75 + Math.random() * 0.5)); return; }
+      typed.classList.remove('keying');
       step.removeAttribute('data-playing');
       step.classList.add('played');
     }, 600);
+  }
+  // Rejoue une étape depuis le vide (arrivée par un lien vers l'étape, retour arrière)
+  function replayStep(step) {
+    var typed = step.querySelector('.j-typed');
+    step.jRun = (step.jRun || 0) + 1;
+    step.removeAttribute('data-playing');
+    step.classList.remove('played');
+    typed.classList.remove('keying');
+    typed.textContent = '';
+    typeIO.unobserve(typed.parentNode);
+    typeIO.observe(typed.parentNode); // l'observateur la lance dès qu'elle est à l'écran
   }
   // La barre garde dès le départ la hauteur de la question complète : rien ne bouge pendant la frappe
   function reserveAsk() {
@@ -435,16 +466,29 @@
     var stepIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) setStep(en.target.getAttribute('data-step')); });
     }, { rootMargin: '-38% 0px -42% 0px' });
-    // Saisie : commence dès que la barre de recherche de l'étape entre dans les trois quarts hauts de l'écran.
-    // Seuil 0 et non 1 : un seuil de 1 n'est parfois jamais atteint (tailles fractionnaires, zoom).
-    var typeIO = new IntersectionObserver(function (entries) {
+    // Saisie : commence dès que la barre de recherche de l'étape entre à l'écran, même tout en bas.
+    typeIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
         typeIO.unobserve(en.target);
         playStep(en.target.closest('.j-step'));
       });
-    }, { rootMargin: '0px 0px -25% 0px', threshold: 0 });
+    }, { threshold: 0 });
     jSteps.forEach(function (s) { stepIO.observe(s); typeIO.observe(s.querySelector('.j-ask')); });
+    window.addEventListener('load', function () {
+      pageLoaded = true;
+      stepsWaiting.splice(0).forEach(playStep);
+    });
+    // Lien vers une étape suivi depuis la page même (barre latérale, adresse modifiée, précédent/suivant)
+    window.addEventListener('hashchange', function () {
+      var id = location.hash.slice(1), target = id && document.getElementById(decodeURIComponent(id));
+      if (target && target.classList.contains('j-step')) replayStep(target);
+    });
+    // Retour arrière depuis une autre page (page restaurée telle quelle) : les étapes à l'écran se rejouent
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      jSteps.forEach(function (s) { if (inView(s.querySelector('.j-ask'))) replayStep(s); });
+    });
   } else {
     jSteps.forEach(playStep);
   }
