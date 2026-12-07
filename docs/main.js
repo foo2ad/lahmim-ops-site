@@ -432,8 +432,24 @@
       step.classList.add('played');
     }, 600);
   }
+  // La barre garde dès le départ la hauteur de la question complète : rien ne bouge pendant la frappe
+  function reserveAsk() {
+    jSteps.forEach(function (s) {
+      var ty = s.querySelector('.j-typed'), bar = ty.parentNode, now = ty.textContent;
+      bar.style.minHeight = '';
+      ty.textContent = t(ty.getAttribute('data-key'));
+      bar.style.minHeight = bar.offsetHeight + 'px';
+      ty.textContent = now;
+    });
+  }
   if (hasIO && !reduce) {
-    jSteps.forEach(function (s) { var ty = s.querySelector('.j-typed'); ty.textContent = ''; ty.classList.add('typing'); });
+    jSteps.forEach(function (s) { s.querySelector('.j-typed').classList.add('typing'); });
+    reserveAsk();
+    var askResize = 0;
+    window.addEventListener('resize', function () { clearTimeout(askResize); askResize = later(reserveAsk, 150); });
+    hooks.push(reserveAsk);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserveAsk); // mesure refaite avec la vraie police
+    jSteps.forEach(function (s) { s.querySelector('.j-typed').textContent = ''; });
     // Barre latérale : l'étape au centre de l'écran
     var stepIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) setStep(en.target.getAttribute('data-step')); });
@@ -480,7 +496,11 @@
     e.setAttribute('data-i18n', key);
     return e;
   }
-  function renderWF(id, animate) {
+  function showBlocks() {
+    $$('.wf-block', wfCanvas).forEach(function (li, i) { wfTimers.push(later(function () { li.classList.add('in'); }, 60 + i * 140)); });
+  }
+  // hold : les blocs sont posés mais restent cachés (l'atelier a déjà sa hauteur finale)
+  function renderWF(id, animate, hold) {
     wfTimers.forEach(clearTimeout);
     wfTimers = [];
     wfOpts.forEach(function (o) { o.setAttribute('aria-pressed', o.getAttribute('data-wf') === id ? 'true' : 'false'); });
@@ -494,16 +514,22 @@
       li.appendChild(tagged('span', 'wf-name', 'wf.' + id + '.' + (i + 1)));
       li.appendChild(tagged('span', 'wf-detail', 'wf.' + id + '.' + (i + 1) + 'd'));
       wfCanvas.appendChild(li);
-      if (animate && !reduce) wfTimers.push(later(function () { li.classList.add('in'); }, 60 + i * 140));
-      else li.classList.add('in');
+      if (!animate || reduce) li.classList.add('in');
     });
+    if (animate && !reduce && !hold) showBlocks();
   }
   wfOpts.forEach(function (o) {
     o.addEventListener('click', function () { renderWF(o.getAttribute('data-wf'), true); });
   });
   if (hasIO && !reduce) {
+    // Le premier workflow est posé dès le chargement, caché : quand l'atelier se construit sous les yeux
+    // du visiteur, rien ne bouge en dessous (les liens du menu arrivent au bon endroit dès la première visite)
+    var live = wfCanvas.getAttribute('aria-live');
+    wfCanvas.removeAttribute('aria-live');
+    renderWF('hotel', true, true);
+    wfCanvas.setAttribute('aria-live', live);
     var wfIO = new IntersectionObserver(function (entries) {
-      if (entries.some(function (en) { return en.isIntersecting; })) { wfIO.disconnect(); if (!wfCanvas.children.length) renderWF('hotel', true); }
+      if (entries.some(function (en) { return en.isIntersecting; })) { wfIO.disconnect(); if (!wfCanvas.querySelector('.wf-block.in')) showBlocks(); }
     }, { threshold: 0.25 });
     wfIO.observe($('workflow'));
   } else {
