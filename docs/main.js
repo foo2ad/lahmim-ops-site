@@ -139,6 +139,7 @@
   var hero = $('top');
   var track = $('heroTrack');
   var move = $('heroMove');
+  var sticky = move.parentNode;
   var flowLines = $$('.flow-line');
   var storyMQ = window.matchMedia('(min-width: 1100px) and (min-height: 760px)');
   var story = false;
@@ -148,8 +149,8 @@
   function measureHero() {
     story = storyMQ.matches && !reduce;
     doc.classList.toggle('story', story);
-    // Écran trop bas pour tout montrer en même temps : pas de hero fixe
-    if (story && move.offsetHeight > move.parentNode.clientHeight + 8) {
+    // Écran trop bas pour tout montrer en même temps (le bloc fixe a la hauteur de son contenu) : pas de hero fixe
+    if (story && sticky.offsetHeight > window.innerHeight - nav.offsetHeight) {
       story = false;
       doc.classList.toggle('story', false);
     }
@@ -159,6 +160,7 @@
       flowLines.forEach(function (l) { l.classList.add('on'); });
       return;
     }
+    hero.style.setProperty('--hero-h', sticky.offsetHeight + 'px');
     heroFrame();
   }
 
@@ -166,7 +168,7 @@
     if (!story) return;
     var navH = nav.offsetHeight;
     var r = track.getBoundingClientRect();
-    var total = Math.max(1, track.offsetHeight - (window.innerHeight - navH));
+    var total = Math.max(1, track.offsetHeight - sticky.offsetHeight);
     var p = clamp((navH - r.top) / total);
     var pan = easeOut(clamp((p - 0.06) / 0.4));
     var res = easeOut(clamp((p - 0.44) / 0.4));
@@ -189,6 +191,7 @@
   measureHero();
   window.addEventListener('load', measureHero);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureHero);
+  hooks.push(measureHero); // la hauteur du hero change un peu avec la langue
 
   /* ---------- Démo « Demander à Lahmim Ops » (réponses fixes, sans serveur) ---------- */
   var askLog = $('askLog');

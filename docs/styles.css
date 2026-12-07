@@ -250,8 +250,11 @@ a:hover > .ico-arrow, .btn:hover > .ico-arrow { transform: translateX(2px); }
   .stage { grid-template-columns: 232px minmax(0, 640px) 232px; justify-content: center; align-items: center; gap: 20px; }
   .stage .app, .stage .flow-panel, .stage .result-card { order: 0; }
   /* Défilement court : le hero reste fixe environ un écran, le titre reste lisible du début à la fin */
-  .story .hero-track { height: calc(200vh - var(--nav-h)); }
-  .story .hero-sticky { position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h)); padding: 32px 0 0; overflow: hidden; }
+  /* Le bloc fixe a la hauteur de son contenu (--hero-h, mesurée en JS) et reste fixe un écran :
+     le parcours remonte jusqu'à la démo au moment où le hero se libère, sans bande vide entre les deux */
+  .story .hero-track { height: calc(var(--hero-h, calc(100vh - var(--nav-h))) + 100vh); }
+  .story .hero-sticky { position: sticky; top: var(--nav-h); padding: 32px 0 0; overflow: hidden; }
+  .story .journey .sec-head.rv { opacity: 1; transform: none; } /* titre du parcours déjà visible à la sortie du hero */
   .story .h1 { font-size: clamp(40px, 4.4vw, 64px); }
   .story .hero-sub { margin-top: 16px; }
   .story .hero-ctas { margin-top: 24px; }
