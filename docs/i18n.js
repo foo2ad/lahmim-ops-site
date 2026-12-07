@@ -76,7 +76,8 @@ window.LAHMIM_I18N = {
     'ask.a.agent': 'Une automatisation suit une règle fixe. Un agent IA lit, trie et prépare, même quand une demande ne ressemble pas à la précédente. On y arrive après les automatisations simples, et l’agent vous soumet toujours son travail.',
     'ask.a.mistake': 'Comme rien ne part sans votre validation, une erreur est corrigée avant d’arriver chez votre client. Vous modifiez le brouillon, et nous ajustons l’automatisation.',
     'ask.a.data': 'Les données de vos clients vous appartiennent. Elles servent uniquement à faire fonctionner vos automatisations, et elles sont supprimées sur simple demande.',
-    'ask.a.none': 'Cette démo ne connaît que quelques réponses : ce que fait Lahmim Ops, comment ça marche, le contrôle, les outils, par où commencer. Pour le reste, écrivez-nous à contact@lahmimops.net.',
+    'ask.a.none': 'Je n’ai pas la réponse à cette question. Cette démo ne connaît que quelques sujets : ce que fait Lahmim Ops, comment ça marche, le contrôle, les outils, par où commencer. Pour le reste, écrivez-nous à contact@lahmimops.net.',
+    'ask.a.price': 'Je n’ai pas de prix à vous donner : nous ne publions pas de tarif, chaque projet reçoit sa propre proposition. Écrivez-nous à contact@lahmimops.net.',
 
     'flow.title': 'Ce que fait l’agent',
     'flow.l1': 'Nouveau message trouvé dans la boîte de réception',
@@ -356,11 +357,11 @@ window.LAHMIM_I18N = {
 
     'log.label': 'Journal',
     'log.h2': 'Le site avance. Chaque étape est notée.',
-    'log.d': '6 décembre 2026',
+    'log.d7': '7 décembre 2026',
+    'log.d6': '6 décembre 2026',
+    'log.e0': 'Corrections : un hero plus court dont le titre reste lisible, une démo qui dit quand elle n’a pas la réponse, la saisie animée dans le parcours.',
     'log.e1': 'Nouvelle version du site : une démo à essayer, le parcours en cinq étapes, des sections claires et sombres.',
-    'log.e2': 'Accessibilité : navigation au clavier et contrastes vérifiés.',
-    'log.e3': 'Version anglaise du site et sélecteur FR | EN.',
-    'log.e4': 'Premier site en ligne, avec un formulaire de contact qui ne simule jamais un envoi.',
+    'log.e4': 'Premier site en ligne, en français puis en anglais, avec un formulaire de contact qui ne simule jamais un envoi.',
 
     'faq.label': 'FAQ',
     'faq.h2': 'Questions fréquentes',
@@ -514,7 +515,8 @@ window.LAHMIM_I18N = {
     'ask.a.agent': 'An automation follows a fixed rule. An AI agent reads, sorts and prepares, even when a request looks nothing like the last one. We get there after the simple automations, and the agent always hands its work to you first.',
     'ask.a.mistake': 'Since nothing goes out without your approval, a mistake is caught before it reaches your client. You edit the draft, and we adjust the automation.',
     'ask.a.data': 'Your clients’ data belongs to you. It is used only to run your automations, and it is deleted whenever you ask.',
-    'ask.a.none': 'This demo only knows a few answers: what Lahmim Ops does, how it works, control, tools and where to start. For anything else, write to contact@lahmimops.net.',
+    'ask.a.none': 'I don’t have the answer to that question. This demo only knows a few topics: what Lahmim Ops does, how it works, control, tools and where to start. For anything else, write to contact@lahmimops.net.',
+    'ask.a.price': 'I don’t have a price to give you: we don’t publish prices, every project gets its own proposal. Write to contact@lahmimops.net.',
 
     'flow.title': 'What the agent does',
     'flow.l1': 'New message found in the inbox',
@@ -794,11 +796,11 @@ window.LAHMIM_I18N = {
 
     'log.label': 'Changelog',
     'log.h2': 'The site moves forward. Every step is logged.',
-    'log.d': 'December 6, 2026',
+    'log.d7': 'December 7, 2026',
+    'log.d6': 'December 6, 2026',
+    'log.e0': 'Fixes: a shorter hero whose headline stays readable, a demo that says when it does not have the answer, animated typing in the journey.',
     'log.e1': 'New version of the site: a demo to try, the five-step journey, light and dark sections.',
-    'log.e2': 'Accessibility: keyboard navigation and contrast checked.',
-    'log.e3': 'English version of the site and FR | EN switcher.',
-    'log.e4': 'First site live, with a contact form that never fakes a sent message.',
+    'log.e4': 'First site live, in French then English, with a contact form that never fakes a sent message.',
 
     'faq.label': 'FAQ',
     'faq.h2': 'Frequently asked questions',

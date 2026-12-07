@@ -139,26 +139,26 @@
   var hero = $('top');
   var track = $('heroTrack');
   var move = $('heroMove');
-  var stage = $('stage');
   var flowLines = $$('.flow-line');
-  var storyMQ = window.matchMedia('(min-width: 1100px)');
+  var storyMQ = window.matchMedia('(min-width: 1100px) and (min-height: 760px)');
   var story = false;
-  var shift = 0;
 
+  // Le hero reste fixe environ un écran. Le titre ne bouge pas et ne s'efface jamais :
+  // seuls les deux panneaux glissent à côté de la démo pendant le défilement.
   function measureHero() {
     story = storyMQ.matches && !reduce;
     doc.classList.toggle('story', story);
+    // Écran trop bas pour tout montrer en même temps : pas de hero fixe
+    if (story && move.offsetHeight > move.parentNode.clientHeight + 8) {
+      story = false;
+      doc.classList.toggle('story', false);
+    }
     if (!story) {
-      move.style.transform = '';
-      hero.style.removeProperty('--copy-o');
-      hero.style.removeProperty('--panels');
-      hero.style.removeProperty('--result');
+      hero.style.setProperty('--panels', '1');
+      hero.style.setProperty('--result', '1');
       flowLines.forEach(function (l) { l.classList.add('on'); });
       return;
     }
-    // Distance à parcourir pour que la démo vienne se centrer dans l'écran
-    var room = window.innerHeight - nav.offsetHeight;
-    shift = Math.max(0, stage.offsetTop - Math.max(24, (room - stage.offsetHeight) / 2));
     heroFrame();
   }
 
@@ -168,11 +168,8 @@
     var r = track.getBoundingClientRect();
     var total = Math.max(1, track.offsetHeight - (window.innerHeight - navH));
     var p = clamp((navH - r.top) / total);
-    var c = easeOut(clamp(p / 0.3));
-    var pan = clamp((p - 0.28) / 0.3);
-    var res = clamp((p - 0.6) / 0.25);
-    move.style.transform = 'translate3d(0,' + (-shift * c).toFixed(1) + 'px,0)';
-    hero.style.setProperty('--copy-o', clamp(1 - c * 1.2).toFixed(3));
+    var pan = easeOut(clamp((p - 0.06) / 0.4));
+    var res = easeOut(clamp((p - 0.44) / 0.4));
     hero.style.setProperty('--panels', pan.toFixed(3));
     hero.style.setProperty('--result', res.toFixed(3));
     flowLines.forEach(function (l, i) { l.classList.toggle('on', pan >= (i + 1) / (flowLines.length + 0.5)); });
@@ -189,6 +186,7 @@
     measureHero(); updateNav();
     if (storyMQ.matches && !menu.hidden && window.innerWidth > 1020) setMenu(false);
   });
+  measureHero();
   window.addEventListener('load', measureHero);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureHero);
 
@@ -204,9 +202,10 @@
     ['tools', ['outil', 'tool', 'whatsapp', 'e mail', 'email', 'mail', 'gmail', 'outlook', 'agenda', 'calendar', 'tableur', 'excel', 'sheet', 'factur', 'invoic', 'connect', 'integr', 'logiciel', 'software', 'crm', 'erp', 'api']],
     ['sectors', ['hotel', 'riad', 'fiduciaire', 'comptab', 'accounting', 'accountant', 'btp', 'chantier', 'construction', 'secteur', 'sector', 'industr', 'restaurant']],
     ['agent', ['agent', 'ia', 'ai', 'intelligence', 'robot', 'chatbot', 'gpt', 'difference', 'llm']],
-    ['start', ['commenc', 'demarr', 'start', 'begin', 'debut', 'lancer', 'prix', 'tarif', 'cout', 'combien', 'price', 'cost', 'pricing', 'how much', 'premiere etape', 'first step', 'contact', 'rendez vous']],
+    ['price', ['prix', 'tarif', 'cout', 'coute', 'combien', 'price', 'cost', 'pricing', 'how much', 'budget', 'dirham', 'mad', 'dh', 'euro', 'payer', 'pay', 'abonnement', 'subscription', 'devis gratuit']],
+    ['start', ['commenc', 'demarr', 'start', 'begin', 'debut', 'lancer', 'premiere etape', 'first step', 'contact', 'rendez vous']],
     ['how', ['comment', 'how', 'marche', 'fonctionne', 'works', 'work', 'etape', 'steps', 'process', 'deroule']],
-    ['what', ['que fait', 'que faites', 'qui etes', 'c est quoi', 'what do', 'what does', 'who are', 'what is', 'lahmim', 'vous faites', 'your company', 'votre entreprise', 'service', 'offre', 'offer']]
+    ['what', ['que fait', 'que faites', 'qui etes', 'what do', 'what does', 'who are', 'lahmim', 'vous faites', 'your company', 'votre entreprise', 'service', 'offre', 'offer']]
   ];
   var askHistory = [];   // { q } ou { key } (question proposée, retraduite au changement de langue)
   var askTimers = [];
@@ -218,7 +217,7 @@
     return ' ' + s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9@]+/g, ' ').trim() + ' ';
   }
   function matchTopic(q) {
-    var n = norm(q), best = 'none', bestScore = 0;
+    var n = norm(q), best = 'none', bestScore = 0, priced = false;
     TOPICS.forEach(function (tp) {
       var score = 0;
       tp[1].forEach(function (k) {
@@ -226,8 +225,10 @@
         else if (n.indexOf(k) > -1) score += k.indexOf(' ') > -1 ? 2 : 1;
       });
       if (score > bestScore) { best = tp[0]; bestScore = score; }
+      if (tp[0] === 'price' && score > 0) priced = true;
     });
-    return best;
+    // Une question de prix reçoit toujours la réponse honnête : pas de tarif publié
+    return priced ? 'price' : best;
   }
   function scrollLog() { askLog.scrollTop = askLog.scrollHeight; }
   function clearAskTimers() { askTimers.forEach(clearTimeout); askTimers = []; }
@@ -242,7 +243,8 @@
     who.appendChild(icon('i-bars', 'ico-12'));
     who.appendChild(el('span', '', t('ask.bot')));
     var steps = el('ol', 'thinking');
-    var miss = entry.topic === 'none';
+    // Pas de réponse écrite pour ce sujet (ou une question de prix) : la démo le dit, sans inventer
+    var miss = entry.topic === 'none' || entry.topic === 'price';
     [t('ask.step1'), t('ask.step2'), miss ? t('ask.step3none') : t('ask.step3', { topic: t('ask.topic.' + entry.topic) })]
       .forEach(function (txt, i) {
         var li = el('li', i === 2 && miss ? 'miss' : '');
@@ -379,7 +381,7 @@
     (function s() {
       i += 1;
       typed.textContent = text.slice(0, i);
-      if (i < text.length) { later(s, 26); return; }
+      if (i < text.length) { later(s, 38); return; }
       typed.classList.remove('typing');
       typed.textContent = t(key);
       step.removeAttribute('data-playing');
@@ -388,14 +390,20 @@
   }
   if (hasIO && !reduce) {
     jSteps.forEach(function (s) { s.querySelector('.j-typed').textContent = ''; });
+    jSteps.forEach(function (s) { s.querySelector('.j-typed').classList.add('typing'); });
+    // Barre latérale : l'étape au centre de l'écran
     var stepIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) setStep(en.target.getAttribute('data-step')); });
+    }, { rootMargin: '-38% 0px -42% 0px' });
+    // Saisie : commence dès que la barre de recherche de l'étape est bien visible
+    var typeIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
-        setStep(en.target.getAttribute('data-step'));
-        playStep(en.target);
+        typeIO.unobserve(en.target);
+        playStep(en.target.closest('.j-step'));
       });
-    }, { rootMargin: '-38% 0px -42% 0px' });
-    jSteps.forEach(function (s) { stepIO.observe(s); });
+    }, { rootMargin: '0px 0px -25% 0px', threshold: 1 });
+    jSteps.forEach(function (s) { stepIO.observe(s); typeIO.observe(s.querySelector('.j-ask')); });
   } else {
     jSteps.forEach(playStep);
   }
