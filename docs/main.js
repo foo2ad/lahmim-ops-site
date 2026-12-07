@@ -233,8 +233,7 @@
     // Une question de prix reçoit toujours la réponse honnête : pas de tarif publié
     return priced ? 'price' : best;
   }
-  var logFollow = 0;     // dernière fois que la démo a ramené son fil en bas
-  function scrollLog() { logFollow = Date.now(); askLog.scrollTop = askLog.scrollHeight; }
+  function scrollLog() { askLog.scrollTop = askLog.scrollHeight; }
   function clearAskTimers() { askTimers.forEach(clearTimeout); askTimers = []; }
 
   function buildExchange(entry) {
@@ -363,42 +362,24 @@
   }
   hooks.push(rerenderLog);
 
-  // Molette au-dessus du fil de la démo : la page défile. Le fil ne défile que si le visiteur le vise exprès
-  // (il a bougé la souris sur le fil depuis que la page s'est arrêtée), et seulement tant qu'il lui reste
-  // de la place : à son bord haut ou bas, la molette reprend la page.
-  var logAim = 0, aimX = 0, aimY = 0, pageMoved = 0, pageGoal = null, pageSet = 0, pageRaf = 0;
-  function pageDone() { pageGoal = null; pageRaf = 0; doc.style.scrollBehavior = ''; }
-  function pageStep() {
-    var y = window.pageYOffset;
-    if (Math.abs(y - pageSet) > 2) { pageDone(); return; } // un autre défilement a pris la main
-    var d = pageGoal - y;
-    if (Math.abs(d) < 1) { pageDone(); return; }
-    window.scrollTo(0, y + (d > 0 ? Math.max(1, d * 0.3) : Math.min(-1, d * 0.3)));
-    pageSet = window.pageYOffset;
-    pageRaf = window.requestAnimationFrame(pageStep);
-  }
-  function movePage(dy) {
-    if (pageGoal === null) { pageGoal = window.pageYOffset; pageSet = pageGoal; }
-    pageGoal = Math.max(0, Math.min(doc.scrollHeight - window.innerHeight, pageGoal + dy));
-    doc.style.scrollBehavior = 'auto'; // le glissé est fait ici, sans l'animation CSS en plus
-    if (!pageRaf) pageRaf = window.requestAnimationFrame(pageStep);
-  }
-  askLog.addEventListener('pointermove', function (e) {
-    // un vrai mouvement de la souris (pas la mise à jour du survol qui suit un défilement)
-    if (Math.abs(e.screenX - aimX) + Math.abs(e.screenY - aimY) > 2) logAim = Date.now();
-    aimX = e.screenX; aimY = e.screenY;
-  });
-  window.addEventListener('scroll', function () { pageMoved = Date.now(); }, { passive: true });
+  // Molette au-dessus du fil de la démo : la page défile, dès le premier cran, dans les deux sens.
+  // Tant que le visiteur ne l'a pas choisi, le fil n'est pas défilable (CSS) : c'est le navigateur
+  // lui-même qui fait défiler la page, comme partout ailleurs. Le fil devient défilable quand le visiteur
+  // clique ou tape dedans (ou y arrive au clavier) ; il est relâché quand la souris en sort ou que le
+  // visiteur clique ailleurs. Même choisi, à son bord haut ou bas, la molette reprend la page.
+  askLog.tabIndex = 0; // reste joignable au clavier, comme un fil défilable l'était déjà
+  function chooseLog() { askLog.classList.add('is-chosen'); }
+  function releaseLog() { askLog.classList.remove('is-chosen'); }
+  askLog.addEventListener('click', chooseLog);
+  askLog.addEventListener('focus', chooseLog);
+  askLog.addEventListener('blur', releaseLog);
+  askLog.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') releaseLog(); });
   askLog.addEventListener('wheel', function (e) {
-    if (e.ctrlKey || !e.deltaY) return;
-    var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
-    var now = Date.now();
-    var room = dy < 0 ? askLog.scrollTop > 0
-      : askLog.scrollTop < askLog.scrollHeight - askLog.clientHeight - 1 && now - logFollow > 700;
-    var onPurpose = !pageRaf && logAim > pageMoved && now - pageMoved > 250;
-    if (onPurpose && room) return; // le visiteur lit le fil : c'est lui qui défile
+    if (e.ctrlKey || !e.deltaY || !askLog.classList.contains('is-chosen')) return;
+    var room = e.deltaY < 0 ? askLog.scrollTop > 0 : askLog.scrollTop < askLog.scrollHeight - askLog.clientHeight - 1;
+    if (room) return; // le visiteur lit le fil : c'est lui qui défile
     e.preventDefault();
-    movePage(dy);
+    window.scrollBy({ top: e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1) });
   }, { passive: false });
 
   /* ---------- Parcours : navigation latérale, saisie animée, cartes ---------- */
