@@ -370,6 +370,8 @@
       if (on) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
     });
   }
+  // La question s'écrit lettre par lettre derrière un curseur qui clignote : une courte pause
+  // (curseur seul), puis la frappe, environ 2 s quelle que soit la longueur. Le curseur reste ensuite.
   function playStep(step) {
     if (step.classList.contains('played') || step.getAttribute('data-playing')) return;
     var typed = step.querySelector('.j-typed');
@@ -377,32 +379,32 @@
     if (reduce || !hasIO) { typed.textContent = t(key); step.classList.add('played'); return; }
     step.setAttribute('data-playing', '1');
     typed.classList.add('typing');
-    var text = t(key), i = 0;
-    (function s() {
+    var i = 0;
+    later(function s() {
+      var text = t(key); // relu à chaque lettre : un changement de langue en cours de frappe est suivi
       i += 1;
       typed.textContent = text.slice(0, i);
-      if (i < text.length) { later(s, 38); return; }
-      typed.classList.remove('typing');
-      typed.textContent = t(key);
+      var pace = Math.min(70, Math.max(34, 2200 / text.length));
+      if (i < text.length) { later(s, pace * (0.75 + Math.random() * 0.5)); return; }
       step.removeAttribute('data-playing');
       step.classList.add('played');
-    })();
+    }, 600);
   }
   if (hasIO && !reduce) {
-    jSteps.forEach(function (s) { s.querySelector('.j-typed').textContent = ''; });
-    jSteps.forEach(function (s) { s.querySelector('.j-typed').classList.add('typing'); });
+    jSteps.forEach(function (s) { var ty = s.querySelector('.j-typed'); ty.textContent = ''; ty.classList.add('typing'); });
     // Barre latérale : l'étape au centre de l'écran
     var stepIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) setStep(en.target.getAttribute('data-step')); });
     }, { rootMargin: '-38% 0px -42% 0px' });
-    // Saisie : commence dès que la barre de recherche de l'étape est bien visible
+    // Saisie : commence dès que la barre de recherche de l'étape entre dans les trois quarts hauts de l'écran.
+    // Seuil 0 et non 1 : un seuil de 1 n'est parfois jamais atteint (tailles fractionnaires, zoom).
     var typeIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
         typeIO.unobserve(en.target);
         playStep(en.target.closest('.j-step'));
       });
-    }, { rootMargin: '0px 0px -25% 0px', threshold: 1 });
+    }, { rootMargin: '0px 0px -25% 0px', threshold: 0 });
     jSteps.forEach(function (s) { stepIO.observe(s); typeIO.observe(s.querySelector('.j-ask')); });
   } else {
     jSteps.forEach(playStep);
